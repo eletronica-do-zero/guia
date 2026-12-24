@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receba o guia do robô de mesa</title>
+  <meta name="description" content="Digite seu e-mail e receba o guia passo a passo para montar um robô de mesa, mesmo sem saber nada de eletrônica.">
+  <meta name="theme-color" content="#082e30">
+  <meta property="og:title" content="Receba o guia do robô de mesa">
+  <meta property="og:description" content="Uma peça por vez, com desenho, print e teste em cada etapa. Para quem nunca mexeu com eletrônica.">
+  <meta property="og:image" content="https://guia.edu7code.com.br/capa-celular.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23082e30'/%3E%3Crect x='8' y='10' width='6' height='12' rx='3' fill='%23ffdc9c'/%3E%3Crect x='18' y='10' width='6' height='12' rx='3' fill='%23ffdc9c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+  <link rel="stylesheet" href="montagem/estilo.css">
+  <link rel="stylesheet" href="receber.css">
+</head>
+<body>
+  <main>
+    <picture class="capa">
+      <source media="(max-width: 899px)" srcset="capa-celular.jpg">
+      <img src="capa.jpg" alt="Eletrônica do Zero: tela redonda do robô na mão, com os dois olhos acesos">
+    </picture>
+    <article>
+      <p class="onde">Eletrônica do zero</p>
+      <h1>Monte o seu robô de mesa</h1>
+      <p>Ele pisca, escuta e responde com sons. E dá para montar mesmo sem saber nada de eletrônica: eu também não sabia.</p>
+
+      <form id="pedido" class="convite" novalidate>
+        <label for="email">Digite seu e-mail para receber o guia</label>
+        <div class="convite-linha">
+          <input id="email" name="email_address" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seu@email.com" required>
+          <button class="principal">Receber o guia</button>
+        </div>
+        <p class="convite-aviso" id="aviso" role="status"></p>
+        <p class="nota">É grátis. Eu também aviso quando sair projeto novo, atualização ou lançamento. Para sair da lista, use o link no fim de qualquer e-mail.</p>
+        <details><summary>O que acontece com o meu e-mail?</summary>
+          <p>Ele é usado só para mandar o guia, projetos novos, atualizações e lançamentos da série Eletrônica do Zero. Fica guardado no Kit, o serviço que envia as mensagens, fora do Brasil. Para apagar seus dados, use o link no fim do e-mail ou chame no Instagram <a href="https://www.instagram.com/edu7.code/" target="_blank" rel="noopener">@edu7.code</a>.</p>
+        </details>
+      </form>
+
+      <section id="enviado" class="convite" tabindex="-1" hidden>
+        <h2>Falta só confirmar</h2>
+        <p>Mandei uma mensagem para <b id="endereco"></b>.</p>
+        <ol>
+          <li>Abra o seu e-mail.</li>
+          <li>Procure <b>“🤖 Confirme e abra o guia do robô”</b>. Se não achar, olhe no spam e em Promoções.</li>
+          <li>Clique no botão amarelo. O guia abre na hora.</li>
+        </ol>
+        <p class="nota">Não chegou? Confira se o endereço acima está certo. Se estiver, me chame no Instagram <a href="https://www.instagram.com/edu7.code/" target="_blank" rel="noopener">@edu7.code</a>.</p>
+        <button id="corrigir" type="button" class="secundario">Corrigir o e-mail</button>
+      </section>
+
+      <h2>Como é o guia</h2>
+      <ul>
+        <li><b>São 8 etapas, uma peça por vez.</b> Você testa cada uma antes de ir para a próxima.</li>
+        <li><b>Você vai precisar de um computador</b> com Windows, Mac ou Linux.</li>
+        <li><b>Pode parar quando quiser.</b> O guia lembra onde você ficou.</li>
+      </ul>
+      <p>Ainda não tem as peças? <a href="https://eletronica-do-zero.github.io/#lista" target="_blank" rel="noopener">Compre as peças</a>.</p>
+      <noscript><p class="aviso">Ative o JavaScript do navegador para pedir o guia.</p></noscript>
+    </article>
+  </main>
+  <script src="captacao.js"></script>
+</body>
+</html>

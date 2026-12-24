@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monte o robô de mesa, passo a passo</title>
+  <meta name="description" content="Guia passo a passo para montar um robô de mesa com ESP32-S3, mesmo sem saber nada de eletrônica.">
+  <meta name="theme-color" content="#082e30">
+  <meta property="og:title" content="Monte o seu robô de mesa">
+  <meta property="og:description" content="Uma peça por vez, com desenho, print e teste em cada etapa. Para quem nunca mexeu com eletrônica.">
+  <meta property="og:image" content="https://eletronica-do-zero.github.io/fotos/compartilhar.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23082e30'/%3E%3Crect x='8' y='10' width='6' height='12' rx='3' fill='%23ffdc9c'/%3E%3Crect x='18' y='10' width='6' height='12' rx='3' fill='%23ffdc9c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <nav class="etapas" aria-label="Etapas"><ol id="etapas"></ol></nav>
+  <main>
+    <div class="visual" id="visual">
+      <section class="materiais" aria-labelledby="titulo-materiais">
+        <div class="cabecalho-materiais">
+          <h2 id="titulo-materiais">Separe agora</h2>
+          <span id="contagem-materiais"></span>
+        </div>
+        <progress id="progresso-materiais" aria-label="Itens separados"></progress>
+        <div id="materiais"></div>
+      </section>
+      <svg id="placa" role="img" aria-label="Desenho da protoboard com as peças e os fios deste passo"></svg>
+      <img id="foto" alt="">
+      <svg id="marcas" viewBox="0 0 640 640" aria-hidden="true"></svg>
+      <div id="print"></div>
+      <div id="desenho"></div>
+    </div>
+    <article id="passo" tabindex="-1"></article>
+  </main>
+  <footer class="rodape">
+    <button id="voltar" class="secundario">Voltar</button>
+    <p id="situacao" aria-live="polite"></p>
+    <button id="avancar" class="principal">Próximo</button>
+  </footer>
+  <dialog id="ampliado" aria-label="Imagem ampliada"><img alt=""><button class="secundario">Fechar</button></dialog>
+  <noscript>Ative o JavaScript do navegador para ver o guia.</noscript>
+  <script src="ligacoes.js"></script>
+  <script src="programas.js"></script>
+  <script src="placa.js"></script>
+  <script src="passos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
