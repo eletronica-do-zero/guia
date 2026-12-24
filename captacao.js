@@ -60,3 +60,17 @@ $("#corrigir").onclick = () => {
   aviso.textContent = "";
   campo.focus();
 };
+
+// Os olhos da capa acompanham o ponteiro ou o toque, como no site das peças.
+const olhos = $(".olhos");
+function olhar(ev) {
+  const r = olhos.parentElement.getBoundingClientRect();
+  const dx = ev.clientX - (r.left + r.width * 0.493);
+  const dy = ev.clientY - (r.top + (r.height * parseFloat(getComputedStyle(olhos).getPropertyValue("--meio-olhos"))) / 100);
+  const d = Math.hypot(dx, dy) || 1;
+  const alcance = Math.min(d / 300, 1) * r.width * 0.07;
+  olhos.style.setProperty("--x", `${(dx / d) * alcance}px`);
+  olhos.style.setProperty("--y", `${(dy / d) * alcance}px`);
+}
+addEventListener("pointermove", olhar, { passive: true });
+addEventListener("pointerdown", olhar, { passive: true });

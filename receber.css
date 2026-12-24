@@ -1,6 +1,32 @@
 /* Página que pede o e-mail. As cores e os botões vêm de ../estilo.css. */
 body { padding-bottom: 0; }
-.capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* A foto preenche o espaço da capa sem deformar, e os olhos ficam em % dela. */
+.capa { position: relative; overflow: hidden; container-type: size; }
+.capa-foto {
+  --lados: 3 / 4; --altura-olhos: 11.8%; --meio-olhos: 59%;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  aspect-ratio: var(--lados); width: max(100cqw, 100cqh * (var(--lados)));
+}
+.capa img { display: block; width: 100%; height: 100%; }
+.capa picture { display: block; height: 100%; }
+/* Mesma animação do site das peças: piscam (piscar está em estilo.css) e acompanham o ponteiro ou o toque. */
+.olhos {
+  position: absolute; left: 49.3%; top: var(--meio-olhos);
+  width: 23.4%; height: var(--altura-olhos);
+  display: flex; justify-content: space-between;
+  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px)));
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+}
+.olhos i {
+  width: 36%; border-radius: 99px; background: var(--led);
+  box-shadow: 0 0 14px var(--cobre), 0 0 34px #b36739;
+  animation: piscar 5.2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .olhos { transition: none; }
+  .olhos i { animation: none; }
+}
 
 .convite { margin-top: 1.4rem; max-width: 38rem; background: var(--placa-clara); padding: 1.2rem; }
 .convite:focus { outline: none; }
@@ -21,7 +47,8 @@ body { padding-bottom: 0; }
 #endereco { overflow-wrap: anywhere; }
 
 @media (max-width: 899px) {
-  .capa { display: block; height: 30vh; } /* deixa o campo aparecer sem rolar */
+  .capa-foto { --lados: 3 / 2; --altura-olhos: 23.5%; --meio-olhos: 49.8%; }
+  .capa { height: 30vh; } /* deixa o campo aparecer sem rolar */
   article { padding-bottom: 2.5rem; }
 }
 @media (max-width: 480px) {

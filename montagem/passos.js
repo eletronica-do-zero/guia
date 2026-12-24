@@ -64,7 +64,7 @@ const PASSOS = [
     ["chave-fenda", "Chave de fenda pequena"],
     ["tesoura", "Tesoura ou alicate de corte e decapagem"],
   ],
-  depois: `<p class="nota">O microfone, a tela e o ferro de solda ficam para depois, a partir da etapa 5. Ainda não tem as peças? <a href="https://eletronica-do-zero.github.io/#lista" target="_blank" rel="noopener">Compre aqui</a>.</p>`,
+  depois: `<p class="nota">O microfone, a tela e o ferro de solda ficam para depois, a partir da etapa 5. Ainda não tem as peças? <a href="https://pecas.edu7code.com.br/#lista" target="_blank" rel="noopener">Compre aqui</a>.</p>`,
 },
 { id: "furos", etapa: 0, titulo: "Os furos já vêm ligados por dentro", explorar: "livre",
   html: `
