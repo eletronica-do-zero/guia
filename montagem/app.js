@@ -111,7 +111,8 @@ const SOLDA_SVG = (() => {
 function desenharEtapas() {
   const daVez = PASSOS[atual].etapa;
   $("#etapas").innerHTML = ETAPAS.map((nome, i) => {
-    const pronta = PASSOS.filter((p) => p.etapa === i).every(completo);
+    // O teste rápido é opcional: não tem caixa para marcar, então não segura o ✓ da etapa.
+    const pronta = PASSOS.filter((p) => p.etapa === i && p.explorar !== "desafio").every(completo);
     return `<li class="${pronta ? "pronta" : ""}"><button data-etapa="${i}" ${i === daVez ? 'aria-current="step"' : ""}>
       <i>${pronta ? "✓" : i + 1}</i><span>${nome}</span></button></li>`;
   }).join("");
