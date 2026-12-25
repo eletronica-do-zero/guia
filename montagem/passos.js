@@ -12,9 +12,18 @@ const FOCO = {
 
 const SEM_USB = "O cabo USB está fora do ESP32";
 
+// Largura e altura de cada print. A página reserva o espaço antes de a imagem chegar e a moldura fica do tamanho dela.
+const PRINTS = {
+  "1-placa": [788, 400], "2-porta": [384, 372], "3-usb-cdc": [482, 92], "4-flash-size": [640, 150], "5-psram": [640, 120],
+  "6-novo-sketch": [340, 130], "9-baud": [450, 253], "10-gerenciador-placas": [536, 886], "11-gerenciador-bibliotecas": [536, 968],
+  "12-janela": [1440, 810], "13-programa-colado": [1440, 810], "14-not-connected": [1344, 124], "15-seta": [900, 420], "16-lupa": [900, 420],
+};
+
 // Print que abre ampliado ao clicar.
-const print = (nome, alt, classe = "") =>
-  `<button type="button" class="print ${classe}" data-ampliar="prints/${nome}.png"><img src="prints/${nome}.png" alt="${alt}"></button>`;
+const print = (nome, alt) => {
+  const [l, a] = PRINTS[nome];
+  return `<button type="button" class="print" style="--l:${l};--a:${a}"><img src="prints/${nome}.png" width="${l}" height="${a}" alt="${alt}"></button>`;
+};
 
 // Caminho de cliques em um menu, um quadradinho por clique.
 const caminho = (...partes) => `<span class="caminho">${partes.map((x) => `<b>${x}</b>`).join("")}</span>`;
@@ -37,10 +46,13 @@ const AJUDA_FIOS = ["Comece por aqui: aperte os fios", "Fio mal encaixado é o p
   placa:     peças desenhadas e enquadramento
   foto:      foto da peça. "marcas" desenha círculos e nomes por cima dela
   print:     print do Arduino IDE no lugar da foto
+  acoes:     o que fazer no Arduino, um print por ação. Na tela grande, o print da ação atual fica à esquerda.
+             No celular, cada print fica embaixo da sua ação
   fios:      fios a ligar neste passo (a lista vem de ligacoes.js)
   confere:   itens para marcar
   materiais: lista ilustrada de itens para separar
   energia:   avisa se algum fio anterior não foi marcado
+  apoio:     mostra o convite do Pix (pix.js)
   ajuda:     [problema, solução]
 */
 const PASSOS = [
@@ -113,7 +125,7 @@ const PASSOS = [
   confere: ["Achei o 3V3, o GND e o 5Vin na minha placa", "A placa está sobre madeira ou papel, nunca sobre metal"],
   ajuda: [["Minha placa é diferente da foto", "A posição pode mudar de um modelo para outro. Vale sempre o nome escrito ao lado do pino, não o lugar. Este guia foi testado na ESP32-S3 N16R8 de 22 pinos por lado."]],
 },
-{ id: "programa-ide", etapa: 1, titulo: "Instale o Arduino IDE", foto: "esp32", alt: "ESP32-S3 na palma da mão",
+{ id: "programa-ide", etapa: 1, titulo: "Instale o Arduino IDE", visual: "logo",
   html: `
     <p>É o programa gratuito que manda instruções do computador para a placa.</p>
     <ol>
@@ -153,22 +165,23 @@ const PASSOS = [
   confere: ["A versão 3.3.12 aparece como instalada (Installed)"],
   ajuda: [["O download para no meio", "Clique em Install (Instalar) de novo. Se repetir, tente em outra rede."]],
 },
-{ id: "porta", etapa: 1, titulo: "Conecte o cabo", foto: "esp32", alt: "ESP32-S3 na palma da mão, com as duas entradas USB marcadas", porta: true,
+{ id: "porta", etapa: 1, titulo: "Conecte o cabo", foto: "esp32", alt: "ESP32-S3 na palma da mão. Com as entradas para baixo, a USB fica à esquerda e a COM à direita", porta: true,
   marcas: [
-    { x: 226, y: 542, r: 46, nome: "Uma entrada", nx: 90, ny: 470 },
-    { x: 325, y: 556, r: 46, nome: "Outra entrada", nx: 500, ny: 606 },
+    { x: 226, y: 542, r: 46, nome: "USB", nx: 90, ny: 470 },
+    { x: 325, y: 556, r: 46, nome: "COM", nx: 480, ny: 606 },
   ],
   html: `
     <p>A placa fica sozinha, sem nenhum fio.</p>
     <ol>
       <li><b>Com o cabo fora</b>, abra ${caminho("Tools", "Port")} (Ferramentas → Porta) e veja os nomes que aparecem. Pode não ter nenhum.</li>
-      <li>Escolha uma das duas entradas USB da placa. Se houver nomes escritos, prefira <b>COM</b> ou <b>UART</b>.</li>
+      <li>Escolha uma das duas entradas da placa. As duas servem. Na dúvida, use a <b>COM</b>, que em algumas placas se chama <b>UART</b>.</li>
       <li>Conecte o cabo na placa e no computador.</li>
       <li>Abra ${caminho("Tools", "Port")} de novo. <b>O nome que surgiu é o da sua placa.</b> Anote.</li>
     </ol>
     <p class="nota">No Windows o nome é parecido com COM3. No Mac e no Linux ele começa com /dev. O seu pode ser diferente do meu.</p>
-    <p class="aviso"><b>Marque com uma caneta a entrada que você usou</b> e use sempre a mesma até o fim do guia.</p>
-    <h2>Qual entrada você usou?</h2>`,
+    <p class="aviso"><b>Marque com uma caneta a entrada que você usou</b> e use sempre a mesma até o fim do guia. Cada uma pede um ajuste diferente no Arduino, e o próximo passo mostra o certo para a sua.</p>
+    <h2>Qual entrada você usou?</h2>
+    <p class="nota">Se os nomes na sua placa forem diferentes dos da foto, vale o que está escrito nela.</p>`,
   ajuda: [
     ["Não surgiu nenhum nome novo", "Troque o cabo primeiro: muitos só carregam. Depois tente a outra entrada da placa e outra porta USB do computador."],
     ["Como descubro qual é a entrada?", "Olhe se há algo escrito ao lado dela, às vezes no verso da placa. No Windows, também dá para clicar com o botão direito no Iniciar, abrir o Gerenciador de Dispositivos e ver o nome em “Portas (COM e LPT)”: CH343, CH340 ou USB-SERIAL é a COM ou UART. “Dispositivo Serial USB” é a USB ou OTG."],
@@ -176,33 +189,38 @@ const PASSOS = [
     ["No Linux, aparece erro de permissão", "Seu usuário precisa entrar no grupo que usa a porta. Em geral é o “dialout”. Depois, saia da sessão e entre de novo."],
   ],
 },
-{ id: "ajustes", etapa: 1, titulo: "Ajuste o menu da placa", print: "1-placa", alt: "Menu Tools, depois Board, esp32 e ESP32S3 Dev Module", ajustes: true,
+{ id: "ajustes", etapa: 1, titulo: "Ajuste o menu da placa",
   html: `<p>Aqui você conta ao Arduino qual é a sua placa. São cinco escolhas no menu <b>Tools</b> (Ferramentas). O menu fecha a cada escolha: é só abrir de novo.</p>`,
-  confere: ["Os cinco ajustes estão iguais"],
+  acoes: (porta) => [
+    { nome: "Escolha a placa", print: "1-placa", alt: "Menu Tools, depois Board, esp32 e ESP32S3 Dev Module",
+      html: `${caminho("Tools", "Board", "esp32", "ESP32S3 Dev Module")} Comece por este: as outras opções só aparecem depois dele.` },
+    { nome: "Escolha a porta", print: "2-porta", alt: "Menu Tools, depois Port e COM3",
+      html: `${caminho("Tools", "Port")} É o nome que surgiu no passo anterior. No print é COM3. <b>O seu pode ser outro.</b>` },
+    { nome: "Ajuste a entrada do cabo", print: "3-usb-cdc", alt: "Linha USB CDC On Boot no menu Tools",
+      html: `${caminho("Tools", "USB CDC On Boot", porta === "nativa" ? "Enabled" : "Disabled")} ${{
+        serial: "Você usou a entrada <b>COM</b>, então fica em <b>Disabled</b>. Se já estiver assim, não mexa.",
+        nativa: "Você usou a entrada <b>USB</b>, então troque para <b>Enabled</b>. No print ainda está em Disabled, que é como ele vem.",
+      }[porta] || "Comece com <b>Disabled</b>, que serve para a entrada COM. Se a mensagem não aparecer no próximo passo, troque para <b>Enabled</b>, que serve para a USB."}` },
+    { nome: "Ajuste a memória", print: "4-flash-size", alt: "Flash Size com a opção 16MB marcada",
+      html: caminho("Tools", "Flash Size", "16MB (128Mb)") },
+    { nome: "Ajuste a memória extra", print: "5-psram", alt: "PSRAM com a opção OPI PSRAM marcada",
+      html: `${caminho("Tools", "PSRAM", "OPI PSRAM")} Se não achar, role o menu para baixo.` },
+  ],
 },
-{ id: "ola", etapa: 1, titulo: "Faça o robô dizer olá", print: "13-programa-colado", alt: "Arduino IDE com o programa 1 já colado", programa: "ola", antesDoPrograma: true,
-  html: `
-    <h2>Cole o programa</h2>
-    <ol>
-      <li>Clique em <b>Copiar programa</b>, aqui em cima.</li>
-      <li>No Arduino, abra ${caminho("File", "New Sketch")} (Arquivo → Novo Sketch).
-        ${print("6-novo-sketch", "Menu File com a opção New Sketch marcada")}</li>
-      <li>Apague tudo o que está na área do programa e cole. Deve ficar como na imagem principal deste passo.</li>
-    </ol>
-    <h2>Mande para a placa</h2>
-    <ol>
-      <li>Clique na <b>seta</b>, o Upload (Carregar). A primeira vez demora alguns minutos.
-        ${print("7-enviar", "Botão de seta, o Upload, marcado")}</li>
-      <li>Espere o texto de baixo parar em <samp>Hard resetting via RTS pin</samp>. <b>Parece erro, mas é sinal de que deu certo.</b></li>
-    </ol>
-    <h2>Veja a mensagem</h2>
-    <ol>
-      <li>Clique na <b>lupa</b>, o Serial Monitor (Monitor Serial).
-        ${print("8-monitor", "Botão da lupa, o Serial Monitor, marcado")}</li>
-      <li>No painel que abrir embaixo, troque a velocidade para <b>115200 baud</b>.
-        ${print("9-baud", "Lista de velocidades com 115200 baud marcada")}</li>
-    </ol>
-    <p>Deve aparecer <samp>Olá mundo!</samp> várias vezes.</p>`,
+{ id: "ola", etapa: 1, titulo: "Faça o robô dizer olá", programa: "ola",
+  html: `<p>Copie o programa aqui e faça o resto no Arduino, na ordem.</p>`,
+  acoes: () => [
+    { nome: "Abra um programa novo", print: "6-novo-sketch", alt: "Menu File com a opção New Sketch marcada",
+      html: `${caminho("File", "New Sketch")} (Arquivo → Novo Sketch).` },
+    { nome: "Cole o programa", print: "13-programa-colado", alt: "Arduino IDE com o programa 1 já colado",
+      html: `Apague tudo o que está na área do programa e cole. Deve ficar como no print.` },
+    { nome: "Mande para a placa", print: "15-seta", alt: "Botão de seta, o Upload, marcado no alto da janela, à esquerda",
+      html: `Clique na <b>seta</b>, o Upload (Carregar). A primeira vez demora alguns minutos. No fim aparece <samp>Hard resetting via RTS pin</samp>. <b>Parece erro, mas é sinal de que deu certo.</b>` },
+    { nome: "Abra as mensagens", print: "16-lupa", alt: "Botão da lupa, o Serial Monitor, marcado no alto da janela, à direita",
+      html: `Clique na <b>lupa</b>, o Serial Monitor (Monitor Serial).` },
+    { nome: "Acerte a velocidade", print: "9-baud", alt: "Lista de velocidades com 115200 baud marcada",
+      html: `No painel que abrir embaixo, troque para <b>115200 baud</b>. Deve aparecer <samp>Olá mundo!</samp> várias vezes.` },
+  ],
   confere: ["A mensagem apareceu"],
   ajuda: [
     ["Deu erro ao enviar", "Na placa, segure o botão BOOT, aperte e solte o RST e só então solte o BOOT. Clique na seta de novo. Quando terminar, aperte RST."],
@@ -467,7 +485,7 @@ const PASSOS = [
     ["Reinicia quando apita", "Diminua o VOLUME no programa e ligue o cabo direto no computador, sem adaptador no meio."],
   ],
 },
-{ id: "fim", etapa: 7, titulo: "Seu robô está vivo!", placa: { pecas: ["esp", "amp", "mic", "tela"], foco: FOCO.robo, acesa: true },
+{ id: "fim", etapa: 7, titulo: "Seu robô está vivo!", apoio: true, placa: { pecas: ["esp", "amp", "mic", "tela"], foco: FOCO.robo, acesa: true },
   html: `
     <p>Rosto, ouvido e voz funcionam, e foi você que montou. Grave um vídeo dele e me marque no Instagram: <a href="https://www.instagram.com/edu7.code/" target="_blank" rel="noopener">@edu7.code</a>.</p>
     <p>A próxima fase é ligar o robô ao Wi-Fi e a uma IA, para ele entender o que você fala e responder. Quando ela sair, eu aviso por e-mail quem está na lista.</p>`,

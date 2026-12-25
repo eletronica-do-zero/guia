@@ -11,10 +11,16 @@ if (estado.feitos["comeco:7"] === undefined) {
   antigos.forEach((feito, i) => { estado.feitos[`comeco:${i}`] = feito; });
   salvar();
 }
+// Quem já tinha terminado estes passos não precisa marcar as ações, que são novas.
+for (const p of PASSOS.filter((x) => x.acoes)) {
+  const ids = idsDasAcoes(p);
+  if (estado.feitos[`${p.id}:0`] && ids.every((id) => estado.feitos[id] === undefined)) ids.forEach((id) => { estado.feitos[id] = true; });
+}
 let atual = 0; // posição do passo aberto em PASSOS
 
 const placa = new Placa($("#placa"));
-let selecionado = null; // fio que o ponteiro está mostrando
+let selecionado = null; // fio ou ação que o ponteiro está mostrando
+let recemMarcado = null; // o ponteiro ainda está em cima dele: não volta a imagem para trás
 
 const marcado = (id) => !!estado.feitos[id];
 const fiosAte = (n) => PASSOS.slice(0, n).flatMap((p) => p.fios || []);
@@ -23,9 +29,12 @@ const fiosAte = (n) => PASSOS.slice(0, n).flatMap((p) => p.fios || []);
 function tarefas(p) {
   const itens = (p.materiais || p.confere || []).map((_, i) => `${p.id}:${i}`);
   if (p.fios) itens.unshift(`${p.id}:usb`, ...p.fios);
+  if (p.acoes) itens.unshift(...idsDasAcoes(p));
   if (p.explorar === "desafio" || p.porta) itens.push(`${p.id}:ok`);
   return itens;
 }
+// Função comum, e não const, porque a página já usa ao carregar.
+function idsDasAcoes(p) { return p.acoes().map((_, i) => `${p.id}:acao${i}`); }
 const completo = (p) => tarefas(p).every(marcado);
 
 const caixa = (id, conteudo, extra = "", foto = "") =>
@@ -37,14 +46,21 @@ const ponta = (p) => p.startsWith("T:") ? `pino <b>${p.slice(2)}</b> da tela`
   : /^[+-]/.test(p) ? `<b>trilho ${p[0] === "+" ? "vermelho (+)" : "azul (−)"}</b> da direita (qualquer furo livre na metade de cima)`
   : `furo <b>${p}</b>`;
 
-function fioAtual(p) {
+// O fio ou a ação da vez: é o que aparece na imagem.
+function itemAtual(p) {
+  if (p.acoes) {
+    const ids = idsDasAcoes(p);
+    return selecionado ?? ids.find((id) => !marcado(id)) ?? ids.at(-1);
+  }
   if (!p.fios || !marcado(`${p.id}:usb`)) return null;
   return selecionado ?? p.fios.find((id) => !marcado(id)) ?? null;
 }
 
+const destacar = (id) => document.querySelectorAll("[data-ver]").forEach((x) => x.classList.toggle("atual", x.dataset.ver === id));
+
 function listaDeFios(p) {
   const preso = !marcado(`${p.id}:usb`);
-  const atual = fioAtual(p);
+  const atual = itemAtual(p);
   const linhas = p.fios.map((id) => {
     const f = FIOS[id];
     return `<li class="${id === atual ? "atual" : ""}" data-ver="${id}">${caixa(id,
@@ -61,21 +77,10 @@ const PORTAS = {
   naosei: "Não sei, ou não tem nada escrito",
 };
 
-function ajustesDaPlaca() {
-  const cdc = estado.porta === "nativa" ? "Enabled" : "Disabled";
-  const linhas = [
-    [`${caminho("Tools", "Board", "esp32", "ESP32S3 Dev Module")} <b>Faça este primeiro.</b> As outras opções só aparecem depois dele. A imagem principal deste passo mostra os cliques.`, ""],
-    [`${caminho("Tools", "Port")} Escolha o nome que surgiu no passo anterior. No print é COM3. <b>O seu pode ser outro.</b>`,
-      print("2-porta", "Menu Tools, depois Port e COM3")],
-    [`${caminho("Tools", "USB CDC On Boot", cdc)} Se já estiver em <b>${cdc}</b>, não mexa.`,
-      cdc === "Disabled" ? print("3-usb-cdc", "Linha USB CDC On Boot no menu Tools") : ""],
-    [`${caminho("Tools", "Flash Size", "16MB (128Mb)")}`,
-      print("4-flash-size", "Flash Size com a opção 16MB marcada")],
-    [`${caminho("Tools", "PSRAM", "OPI PSRAM")} Se não achar, role o menu para baixo.`,
-      print("5-psram", "PSRAM com a opção OPI PSRAM marcada")],
-  ];
-  return `<ol>${linhas.map(([texto, imagem]) => `<li>${texto}${imagem}</li>`).join("")}</ol>
-    ${estado.porta === "serial" || estado.porta === "nativa" ? "" : `<p class="nota">O terceiro ajuste depende da entrada USB que você usou. Como você ainda não sabe qual é, comece com Disabled. Se a mensagem não aparecer no próximo passo, troque para Enabled.</p>`}`;
+function listaDeAcoes(p) {
+  const daVez = itemAtual(p), ids = idsDasAcoes(p);
+  return `<ol class="lista acoes">${p.acoes(estado.porta).map((a, i) => `<li class="${ids[i] === daVez ? "atual" : ""}" data-ver="${ids[i]}">
+    ${caixa(ids[i], `<b class="acao-nome">${i + 1}. ${a.nome}</b>${a.html}`)}${print(a.print, a.alt)}</li>`).join("")}</ol>`;
 }
 
 const JUMPERS_SVG = (() => {
@@ -125,24 +130,31 @@ const desenharMarcas = (marcas = []) => marcas.map(({ x, y, r, nome, nx, ny, cor
     <text class="marca-nome" x="${nx}" y="${ny + 8}">${nome}</text>`;
 }).join("");
 
+const LOGO = `<img class="logo" src="fotos/arduino-ide.png" width="512" height="512" alt="Logo do Arduino IDE: símbolo do infinito com os sinais de menos e mais">`;
+const DESENHOS = { jumpers: JUMPERS_SVG, solda: SOLDA_SVG, logo: LOGO };
+
 const OLHOS = `<g class="olhos-foto"><rect x="243" y="256" width="55" height="102" rx="27.5"/><rect x="342" y="256" width="55" height="102" rx="27.5"/></g>`;
 
 function desenharVisual(p) {
-  const tipo = p.materiais ? "materiais" : p.print ? "print" : p.foto ? "foto" : p.visual ? "desenho" : "placa";
+  const tipo = p.materiais ? "materiais" : p.print || p.acoes ? "print" : p.foto ? "foto" : p.visual ? "desenho" : "placa";
   $("#visual").dataset.tipo = tipo;
-  $("#visual").classList.toggle("com-marcas", !!p.marcas);
-  $("#marcas").setAttribute("preserveAspectRatio", p.marcas ? "xMidYMid meet" : "xMidYMid slice"); // igual ao object-fit da foto
+  $("#visual").classList.toggle("com-acoes", !!p.acoes);
+  $("#visual").classList.toggle("com-logo", p.visual === "logo");
   $("#marcas").innerHTML = p.olhos ? OLHOS : desenharMarcas(p.marcas);
   if (tipo === "materiais") {
     $("#materiais").innerHTML = p.materiais.map(([foto, nome], i) => caixa(`${p.id}:${i}`, nome, "", foto)).join("");
   }
-  if (tipo === "print") $("#print").innerHTML = print(p.print, p.alt);
+  if (tipo === "print") {
+    const n = p.acoes ? idsDasAcoes(p).indexOf(itemAtual(p)) : -1;
+    const { print: nome, alt, nome: legenda } = p.acoes ? p.acoes(estado.porta)[n] : p;
+    $("#print").innerHTML = print(nome, alt) + (legenda ? `<p class="legenda-print"><b>${n + 1}.</b> ${legenda}</p>` : "");
+  }
   if (tipo === "foto" && !$("#foto").src.endsWith(`/${p.foto}.jpg`)) {
     // Imagem nova a cada troca: assim a foto anterior não fica na tela enquanto a próxima carrega.
     $("#foto").replaceWith(Object.assign(new Image(), { id: "foto", src: `fotos/${p.foto}.jpg` }));
   }
   if (tipo === "foto") $("#foto").alt = p.alt;
-  if (tipo === "desenho") $("#desenho").innerHTML = p.visual === "solda" ? SOLDA_SVG : JUMPERS_SVG;
+  if (tipo === "desenho") $("#desenho").innerHTML = DESENHOS[p.visual];
   if (tipo !== "placa") return;
 
   $("#placa").classList.toggle("explorar", !!p.explorar);
@@ -155,7 +167,18 @@ function desenharVisual(p) {
   // Só aparecem os fios das peças que estão no desenho deste passo.
   const visivel = (id) => id.startsWith("energia") || p.placa.pecas.some((x) => id.startsWith(x + "-"));
   const fios = [...fiosAte(atual), ...(p.fios || [])].filter((id) => visivel(id) && marcado(id));
-  placa.mostrar({ ...p.placa, fios, ativo: fioAtual(p) });
+  placa.mostrar({ ...p.placa, fios, ativo: itemAtual(p) });
+}
+
+// Na tela grande a imagem fica parada, no meio da altura do texto ao lado. Se o texto não couber, no meio da tela.
+// Abrir uma ajuda aumenta o texto, mas não chama esta função: assim a imagem não anda durante a leitura.
+function centralizar() {
+  const topo = (e) => e.getBoundingClientRect().top;
+  const artigo = $("#passo"), folga = parseFloat(getComputedStyle($("main")).paddingTop);
+  const texto = artigo.lastElementChild.getBoundingClientRect().bottom - topo(artigo);
+  const livre = topo($(".rodape")) - $(".etapas").offsetHeight - 2 * folga;
+  const sobra = Math.min(texto, livre) - $("#visual").offsetHeight;
+  $("#visual").style.setProperty("--centro", `${Math.max(0, sobra / 2)}px`);
 }
 
 const ACERTO = "Isso. Os furos a, b, c, d e e da fileira 10 são um ponto só.";
@@ -164,7 +187,11 @@ const COMO_ENVIAR = `<details class="ajuda"><summary>Como mando o programa para 
   <ol><li>Clique em Copiar programa.</li><li>No Arduino, abra ${caminho("File", "New Sketch")} (Arquivo → Novo Sketch).</li><li>Apague tudo e cole.</li><li>Clique na seta, o Upload (Carregar).</li><li>Espere aparecer <samp>Hard resetting via RTS pin</samp>.</li></ol></details>`;
 
 const desenharPrograma = (p) => `<div class="programa"><button class="principal" data-copiar="${p.programa}">Copiar programa</button>
-  <details><summary>Ver o programa</summary><pre><code></code></pre></details>${p.antesDoPrograma ? "" : COMO_ENVIAR}</div>`;
+  <details><summary>Ver o programa</summary><pre><code></code></pre></details>${p.acoes ? "" : COMO_ENVIAR}</div>`;
+
+const convitePix = () => `<img class="pix-qr" src="fotos/${PIX.qr}" width="220" height="220" alt="QR code do Pix">
+  <p class="pix-chave">Chave Pix: <b>${PIX.chave}</b></p>
+  <button type="button" class="principal" data-copiar-pix>Copiar código Pix</button><code class="pix-codigo" hidden>${PIX.codigo}</code>`;
 
 function desenharPasso({ rolar = false } = {}) {
   const p = PASSOS[atual];
@@ -176,20 +203,22 @@ function desenharPasso({ rolar = false } = {}) {
     <h1>${p.titulo}</h1>
     ${faltando.length ? `<div class="alerta"><b>Não ligue o USB ainda.</b> Estes fios não foram marcados como prontos:<ul>${faltando.map((id) => `<li>${FIOS[id].nome}</li>`).join("")}</ul></div>` : ""}
     ${p.energia ? `<p class="aviso">Use a <b>mesma entrada USB</b> que você marcou na placa.</p>` : ""}
-    ${p.programa && p.antesDoPrograma ? desenharPrograma(p) : ""}
     ${p.html}
     ${p.explorar === "desafio" ? `<p class="resposta" id="resposta" aria-live="polite">${marcado(`${p.id}:ok`) ? ACERTO : ""}</p>` : ""}
     ${p.porta ? `<div class="lista">${Object.entries(PORTAS).map(([v, t]) => `<label class="item"><input type="radio" name="porta" value="${v}" ${estado.porta === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>` : ""}
-    ${p.ajustes ? ajustesDaPlaca() : ""}
     ${p.fios ? listaDeFios(p) : ""}
-    ${p.programa && !p.antesDoPrograma ? desenharPrograma(p) : ""}
+    ${p.programa ? desenharPrograma(p) : ""}
+    ${p.acoes ? listaDeAcoes(p) : ""}
     ${p.confere ? `<h2>${p.confereTitulo || "Antes de seguir"}</h2><div class="lista">${p.confere.map((t, i) => caixa(`${p.id}:${i}`, t)).join("")}</div>` : ""}
     ${p.depois || ""}
+    ${p.apoio && PIX.ativo ? `<section class="apoio"><h2>Quer apoiar o projeto?</h2>
+      <p>O guia é grátis. Se ele te ajudou e você quiser ajudar nos próximos projetos, mande um Pix de qualquer valor.</p>${convitePix()}</section>` : ""}
     ${p.ajuda ? `<h2>${p.ajudaTitulo || "Não deu certo?"}</h2>${p.ajuda.map(([a, b]) => `<details class="ajuda"><summary>${a}</summary><div>${b}</div></details>`).join("")}` : ""}`;
   if (p.programa) $("#passo pre code").textContent = PROGRAMAS[p.programa];
 
   desenharVisual(p);
   atualizar();
+  centralizar();
   if (rolar) {
     scrollTo(0, 0);
     $("#passo").focus({ preventScroll: true });
@@ -238,24 +267,36 @@ $("main").addEventListener("change", (e) => {
     estado.feitos[e.target.dataset.id] = e.target.checked;
   }
   salvar();
-  if (!p.fios) return atualizar();
+  if (e.target.dataset.id === "ola:0" && e.target.checked) convidar();
+  if (!p.fios && !e.target.closest(".acoes")) return atualizar();
 
   selecionado = null;
-  desenharPasso();
-  // Leva o foco ao próximo fio, para dar para seguir pelo teclado.
-  const proximo = $(".fios-lista .atual input") || $(`[data-id="${e.target.dataset.id}"]`);
+  recemMarcado = e.target.dataset.id;
+  if (p.fios) desenharPasso();
+  else {
+    destacar(itemAtual(p));
+    desenharVisual(p);
+    atualizar();
+    centralizar();
+  }
+  // Leva o foco ao próximo item, para dar para seguir pelo teclado.
+  const proximo = $(".fios-lista .atual input, .acoes .atual input") || $(`[data-id="${e.target.dataset.id}"]`);
   proximo.focus({ preventScroll: true });
   proximo.closest(".item").scrollIntoView({ block: "nearest" });
 });
 
-// Passar o ponteiro por uma linha mostra aquele fio no desenho, sem marcar.
-$("#passo").addEventListener("pointerover", (e) => {
+// Passar o ponteiro ou chegar pelo teclado mostra aquele fio ou aquela ação na imagem, sem marcar.
+function mostrarItem(e) {
   const p = PASSOS[atual], li = e.target.closest("[data-ver]");
-  if (!li || e.pointerType === "touch" || li.dataset.ver === fioAtual(p)) return;
+  if (!li || e.pointerType === "touch" || li.dataset.ver === itemAtual(p) || li.dataset.ver === recemMarcado) return;
+  recemMarcado = null;
   selecionado = li.dataset.ver;
-  document.querySelectorAll("[data-ver]").forEach((x) => x.classList.toggle("atual", x === li));
+  destacar(selecionado);
   desenharVisual(p);
-});
+  if (p.acoes) centralizar();
+}
+$("#passo").addEventListener("pointerover", mostrarItem);
+$("#passo").addEventListener("focusin", mostrarItem);
 
 $("#passo").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-copiar]");
@@ -273,12 +314,34 @@ $("#passo").addEventListener("click", async (e) => {
   setTimeout(() => { b.textContent = "Copiar programa"; }, 2500);
 });
 
+// O convite do Pix aparece uma vez só, no primeiro sinal de vida do robô.
+function convidar() {
+  if (!PIX.ativo || estado.convidado) return;
+  estado.convidado = true;
+  salvar();
+  $("#pix-conteudo").innerHTML = convitePix();
+  $("#pix").showModal();
+}
+$("#pix-fechar").onclick = () => $("#pix").close();
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copiar-pix]");
+  if (!b) return;
+  try {
+    await navigator.clipboard.writeText(PIX.codigo);
+    b.textContent = "Código copiado";
+  } catch {
+    // O navegador não deixou copiar: mostra e seleciona o código.
+    b.nextElementSibling.hidden = false;
+    getSelection().selectAllChildren(b.nextElementSibling);
+  }
+});
+
 // Prints abrem ampliados por cima da página.
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-ampliar]");
+  const b = e.target.closest(".print");
   if (!b) return;
-  $("#ampliado img").src = b.dataset.ampliar;
-  $("#ampliado img").alt = b.querySelector("img").alt;
+  $("#ampliado div").replaceChildren(b.firstElementChild.cloneNode());
+  $("#ampliado").style = b.getAttribute("style");
   $("#ampliado").showModal();
 });
 $("#ampliado").onclick = () => $("#ampliado").close();
@@ -311,3 +374,6 @@ addEventListener("hashchange", () => {
 const achar = (id) => PASSOS.findIndex((p) => p.id === id);
 atual = Math.max(achar(location.hash.slice(1)), 0) || Math.max(achar(estado.aberto), 0);
 desenharPasso();
+
+addEventListener("resize", centralizar);
+document.fonts.ready.then(centralizar);

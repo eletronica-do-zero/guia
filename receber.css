@@ -28,7 +28,7 @@ body { padding-bottom: 0; }
   .olhos i { animation: none; }
 }
 
-.convite { margin-top: 1.4rem; max-width: 38rem; background: var(--placa-clara); padding: 1.2rem; }
+.convite { margin-top: 1.4rem; background: var(--placa-clara); padding: 1.2rem; }
 .convite:focus { outline: none; }
 .convite h2 { margin-top: 0; }
 .convite > p { margin-top: .5rem; }

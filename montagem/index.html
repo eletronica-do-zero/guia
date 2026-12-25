@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
-  <link rel="stylesheet" href="estilo.css?v=d6cc4f7a">
+  <link rel="stylesheet" href="estilo.css?v=984c963f">
 </head>
 <body>
   <nav class="etapas" aria-label="Etapas"><ol id="etapas"></ol></nav>
@@ -53,12 +53,19 @@
     <p id="situacao" aria-live="polite"></p>
     <button id="avancar" class="principal">Próximo</button>
   </footer>
-  <dialog id="ampliado" aria-label="Imagem ampliada"><img alt=""><button class="secundario">Fechar</button></dialog>
+  <dialog id="ampliado" aria-label="Imagem ampliada"><div></div><button class="secundario">Fechar</button></dialog>
+  <dialog id="pix" aria-labelledby="pix-titulo">
+    <h2 id="pix-titulo">Seu robô disse olá!</h2>
+    <p>Este guia é grátis e vai continuar assim. Se ele está te ajudando e você quiser apoiar os próximos projetos, mande um Pix de qualquer valor.</p>
+    <div id="pix-conteudo"></div>
+    <button id="pix-fechar" class="secundario">Agora não</button>
+  </dialog>
   <noscript>Ative o JavaScript do navegador para ver o guia.</noscript>
   <script src="ligacoes.js?v=aa1f15e1"></script>
   <script src="programas.js?v=788d7608"></script>
   <script src="placa.js?v=8d7d94c3"></script>
-  <script src="passos.js?v=d9d4053c"></script>
-  <script src="app.js?v=fcd542b9"></script>
+  <script src="passos.js?v=20366307"></script>
+  <script src="pix.js?v=cb2708fc"></script>
+  <script src="app.js?v=f8320e68"></script>
 </body>
 </html>

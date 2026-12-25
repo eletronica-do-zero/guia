@@ -9,6 +9,10 @@
   --led: #ffdc9c;
   --titulo: "Oswald", "Arial Narrow", sans-serif;
   --rodape: 76px;
+  --topo: 86px; /* altura da trilha de etapas na tela grande */
+  --folga: 1.75rem;
+  /* Espaço livre entre a trilha e o rodapé, para a imagem */
+  --altura: max(340px, calc(100dvh - var(--topo) - var(--rodape) - 2 * var(--folga)));
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -54,7 +58,11 @@ main { max-width: 1280px; margin: 0 auto; }
 .visual[data-tipo="foto"] #marcas,
 .visual[data-tipo="print"] #print,
 .visual[data-tipo="desenho"] #desenho { display: block; }
+.visual[data-tipo="foto"] { aspect-ratio: 1; background: none; border-radius: 12px; }
 #foto { object-fit: cover; }
+.visual[data-tipo="print"], .visual.com-logo { height: auto; background: none; }
+.visual.com-logo #desenho { padding: 0; }
+.visual .logo { display: block; width: min(60%, 18rem); height: auto; margin: 0 auto; }
 .visual[data-tipo="materiais"] { height: auto; min-height: 0; position: static; background: none; }
 .visual[data-tipo="materiais"] .materiais { display: block; padding: 1rem 1.25rem 0; }
 .cabecalho-materiais { display: flex; align-items: baseline; justify-content: space-between; }
@@ -109,14 +117,6 @@ main { max-width: 1280px; margin: 0 auto; }
 @media (min-width: 900px) {
   .visual[data-tipo="materiais"] .materiais { padding-inline: 0; }
 }
-.visual.com-marcas {
-  height: auto; min-height: 0; max-height: none; aspect-ratio: 1;
-  align-self: start; background: var(--fundo); border-radius: 12px;
-}
-.com-marcas #foto { object-fit: contain; }
-#print .print { display: grid; place-items: center; width: 100%; height: 100%; margin: 0; padding: 1rem; }
-#print img { max-height: 100%; min-height: 0; }
-
 /* Círculos e nomes por cima da foto */
 #marcas { position: absolute; inset: 0; pointer-events: none; }
 .marca, .marca-linha { fill: none; stroke: var(--led); stroke-width: 4; }
@@ -162,17 +162,17 @@ main { max-width: 1280px; margin: 0 auto; }
 
 /* Texto do passo */
 article { padding: 1.5rem 1.25rem 2.5rem; }
-article > p, article > ul, article > ol { margin-top: .9rem; max-width: 38rem; }
+article > p, article > ul, article > ol { margin-top: .9rem; }
 article > ul, article > ol:not(.lista) { padding-left: 1.4rem; }
 article li + li { margin-top: .4rem; }
 article li::marker { color: var(--cobre); font-weight: 600; }
 article > .onde { color: var(--cobre); font-weight: 600; margin: 0 0 .2rem; }
 .nota { color: var(--creme-suave); }
-article > .alerta { background: #5c2418; padding: .8rem 1rem; margin-top: 1rem; max-width: 38rem; }
+article > .alerta { background: #5c2418; padding: .8rem 1rem; margin-top: 1rem; }
 .alerta ul { margin-top: .4rem; padding-left: 1.2rem; }
 .resposta { min-height: 3.2em; font-weight: 600; color: var(--led); }
 
-article > .lista { list-style: none; padding: 0; margin-top: .8rem; display: grid; gap: .4rem; max-width: 38rem; }
+article > .lista { list-style: none; padding: 0; margin-top: .8rem; display: grid; gap: .4rem; }
 .lista li + li { margin: 0; }
 .item { display: flex; gap: .85rem; align-items: center; min-height: 48px; padding: .65rem .9rem; background: var(--placa); cursor: pointer; }
 .item:hover { background: var(--placa-clara); }
@@ -190,20 +190,57 @@ article > .lista { list-style: none; padding: 0; margin-top: .8rem; display: gri
 
 article > .aviso { border: 2px solid var(--cobre); padding: .7rem 1rem; }
 
-/* Prints do Arduino IDE */
-.print { display: block; margin: .5rem 0 1rem; padding: 0; cursor: zoom-in; }
-.print img { display: block; max-width: 100%; height: auto; border: 1px solid #2a5a52; }
-#ampliado { max-width: 96vw; max-height: 96vh; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-out; }
-#ampliado::backdrop { background: rgb(3 18 19 / .88); }
-#ampliado img { display: block; max-width: 96vw; max-height: calc(96vh - 64px); margin: 0 auto 12px; }
-#ampliado button { display: block; margin: 0 auto; }
+/* Prints do Arduino IDE. --l e --a são a largura e a altura do arquivo: a moldura fica sempre do tamanho dele. */
+.print {
+  display: block; width: min(100%, var(--l) * 1px); margin: .5rem 0 1rem; padding: 0;
+  overflow: hidden; border: 2px solid var(--placa-clara); border-radius: 10px; cursor: zoom-in;
+}
+.print:hover { border-color: var(--cobre); }
+.print img { display: block; width: 100%; height: auto; }
+#print .print { width: min(100%, var(--l) * 1.6px, var(--altura-print) * var(--l) / var(--a)); margin: 0 auto; }
+.legenda-print { margin-top: .6rem; text-align: center; color: var(--creme-suave); }
+.legenda-print b { color: var(--cobre); }
+
+dialog { color: inherit; border: 0; }
+dialog::backdrop { background: rgb(3 18 19 / .88); }
+#ampliado { max-width: 96vw; max-height: 96dvh; padding: 0; background: none; overflow: hidden; cursor: zoom-out; }
+#ampliado div { max-height: calc(96dvh - 64px); overflow: auto; }
+#ampliado img { display: block; height: auto; width: min(96vw, var(--l) * 2px, (96dvh - 64px) * var(--l) / var(--a)); }
+#ampliado button { display: block; margin: 12px auto 0; }
+
+/* Ações no Arduino: um cartão por ação */
+.acoes li { background: var(--placa); }
+.acoes li:hover, .acoes .atual { background: var(--placa-clara); }
+.acoes .item, .acoes .item:hover, .acoes .atual .item { align-items: flex-start; padding: .8rem .9rem; background: none; }
+.acoes .item input { margin-top: .2rem; }
+.acao-nome { display: block; font-size: 1.15rem; }
+.acoes .caminho { display: flex; width: fit-content; margin: .3rem 0; }
+.acoes .caminho b { background: var(--fundo); }
+.acoes .atual { outline: 2px solid var(--led); outline-offset: -2px; }
+.acoes .atual .item { outline: none; }
+
+/* Convite do Pix */
+#pix { max-width: min(92vw, 27rem); padding: 1.5rem; background: var(--placa); border: 2px solid var(--cobre); text-align: center; }
+#pix h2 { margin: 0 0 .6rem; font-size: 1.6rem; }
+#pix p { text-wrap: balance; }
+#pix-conteudo { margin-top: 1rem; }
+#pix-fechar { margin-top: .7rem; }
+#pix .principal, #pix-fechar { width: 100%; }
+.pix-qr { display: block; width: 220px; height: 220px; margin: 0 auto 1rem; background: #fff; border-radius: 10px; }
+.pix-chave { margin-top: .6rem; overflow-wrap: anywhere; }
+#pix .principal { margin-top: 1rem; }
+.pix-codigo { display: block; margin-top: .7rem; padding: .5rem; white-space: normal; overflow-wrap: anywhere; user-select: all; }
+.apoio { margin-top: 2rem; padding: 1.2rem; background: var(--placa-clara); }
+.apoio h2 { margin: 0 0 .5rem; }
+.apoio .pix-qr { margin: 1rem 0 0; }
+.apoio .principal { margin-top: 1rem; }
 
 /* Caminho de cliques em um menu */
 .caminho { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem 0; vertical-align: middle; }
 .caminho b { padding: 0 .45em; background: var(--placa-clara); font-weight: 600; }
 .caminho b + b { padding-left: 0; }
 .caminho b + b::before { content: "›"; content: "›" / ""; margin-right: .45em; color: var(--cobre); }
-.fio-passos { display: block; width: 100%; max-width: 38rem; margin-top: 1.2rem; }
+.fio-passos { display: block; width: 100%; margin-top: 1.2rem; }
 
 .principal, .secundario {
   min-height: 48px; padding: 0 1.5rem;
@@ -217,11 +254,11 @@ article > .aviso { border: 2px solid var(--cobre); padding: .7rem 1rem; }
 .principal:focus-visible, .secundario:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 .secundario:disabled { opacity: .4; cursor: default; }
 
-.programa { margin-top: 1.2rem; max-width: 38rem; }
+.programa { margin-top: 1.2rem; }
 summary { cursor: pointer; padding: .55rem 0; font-weight: 600; }
 pre { margin: 0; padding: 1rem; max-height: 24rem; overflow: auto; background: #051f21; font-size: .9rem; line-height: 1.5; }
 pre code { padding: 0; background: none; font-size: 1em; white-space: pre; }
-.ajuda { border-bottom: 1px solid #2a5a52; max-width: 38rem; }
+.ajuda { border-bottom: 1px solid #2a5a52; }
 .ajuda > div, .ajuda > ol { padding-bottom: .9rem; color: var(--creme-suave); }
 .ajuda > ol { margin: 0; padding-left: 1.4rem; }
 
@@ -232,38 +269,52 @@ pre code { padding: 0; background: none; font-size: 1em; white-space: pre; }
 }
 .rodape p { margin-left: auto; color: var(--creme-suave); line-height: 1.25; text-align: right; }
 
+/* Celular e tela em pé: a página rola inteira. */
 @media (max-width: 899px) {
-  .visual { height: 44vh; }
-  .visual.com-marcas { margin: .75rem 1.25rem 0; }
-  .visual[data-tipo="print"] { height: auto; }
-  #print img { max-height: 60vh; }
+  .visual { --altura-print: 60vh; height: 44vh; }
+  .visual[data-tipo="foto"] { width: min(100% - 2.5rem, 60vh); height: auto; margin: .75rem auto 0; }
+  .visual[data-tipo="print"], .visual.com-logo { margin: .75rem 1.25rem 0; }
+  .visual .logo { width: 9rem; }
+  .visual.com-acoes { display: none; } /* cada print fica no cartão da sua ação */
+  .acoes .print { width: calc(100% - 1.8rem); margin: 0 .9rem .9rem; }
   /* Só o desenho dos fios acompanha a rolagem: é preciso olhar para ele enquanto se lê a lista. */
   .visual[data-tipo="placa"] { position: sticky; top: 0; z-index: 2; }
   .item { scroll-margin: calc(44vh + 12px) 0 calc(var(--rodape) + 12px); }
+  .acoes .item { scroll-margin-top: 12px; }
   .principal, .secundario { padding: 0 1rem; }
+  .pix-qr { display: none; } /* no celular a pessoa copia o código */
+  /* Menus pequenos demais para ler: o print abre maior que a tela e dá para arrastar. */
+  #ampliado img { width: max(96vw, min(var(--l) * 1px, 860px)); }
 }
+/* Janela média: ainda não cabem duas colunas, mas cabe o print ao lado do texto de cada ação. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .acoes li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .acoes .print { width: min(100% - .9rem, var(--l) * 1.6px); margin: .9rem .9rem .9rem 0; }
+}
+/* Tela grande: imagem à esquerda, texto à direita. */
 @media (min-width: 900px) {
   main {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2rem, 4vw, 3rem); padding: .75rem 1.5rem 0;
+    gap: clamp(2rem, 4vw, 3rem); padding: var(--folga) 1.5rem 0;
   }
-  .visual { position: sticky; top: 12px; height: calc(100vh - var(--rodape) - 120px); min-height: 360px; max-height: 860px; }
-  /* O texto e a foto usam a mesma linha de início. A foto inteira cabe acima do rodapé. */
-  main:has(.com-marcas) {
-    --espaco-topo: 1.75rem;
-    padding-top: var(--espaco-topo);
-  }
-  .visual.com-marcas {
-    top: var(--espaco-topo);
-    width: min(100%, max(22rem, 100dvh - var(--rodape) - 9rem));
-    justify-self: end;
-  }
-  .visual.com-marcas + article { padding-top: 0; }
-  .visual[data-tipo="print"] { height: auto; min-height: 0; align-self: start; }
-  #print img { max-height: calc(100vh - var(--rodape) - 160px); }
-  article { padding: 1rem 0 3rem; }
-  .item { scroll-margin: 12px 0 calc(var(--rodape) + 12px); }
+  article { padding: 0 0 3rem; }
+  .visual { --altura-print: calc(var(--altura) - 2.5rem); align-self: start; height: var(--altura); border-radius: 12px; }
+  .visual[data-tipo="foto"] { width: min(100%, var(--altura)); height: auto; justify-self: center; }
+  .visual[data-tipo="materiais"] { border-radius: 0; }
+  .acoes .print { display: none; } /* o print da ação atual fica à esquerda */
+  .etapas { height: var(--topo); }
+  .item { scroll-margin: calc(var(--topo) + 12px) 0 calc(var(--rodape) + 12px); }
   .rodape { padding: 0 max(1.5rem, calc((100vw - 1280px) / 2 + 1.5rem)); }
+}
+/* A trilha, a imagem e o rodapé ficam parados, e só o texto da direita rola.
+   Em janela muito baixa não sobra espaço para isso, e a página rola inteira. */
+@media (min-width: 900px) and (min-height: 560px) {
+  html { scrollbar-gutter: stable; }
+  .etapas { position: sticky; top: 0; z-index: 3; background: var(--fundo); box-shadow: 0 10px 12px var(--fundo); }
+  .visual:not([data-tipo="materiais"]) { position: sticky; top: calc(var(--topo) + var(--folga) + var(--centro, 0px)); }
+}
+@media (min-width: 1120px) and (min-height: 700px) {
+  .visual[data-tipo="materiais"] { position: sticky; top: calc(var(--topo) + var(--folga)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .alvo, .olhos-foto rect { animation: none; }
