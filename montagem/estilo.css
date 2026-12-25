@@ -293,7 +293,15 @@ pre code { padding: 0; background: none; font-size: 1em; white-space: pre; }
 }
 /* Tela grande: imagem à esquerda, texto à direita. */
 @media (min-width: 900px) {
+  /* A largura sai da janela, já sem a barra de rolagem (até 17px). Assim o conteúdo fica no mesmo lugar
+     com ou sem rolagem, e a trilha e o rodapé vão de uma borda à outra. */
+  :root {
+    --util: calc(100vw - 17px);
+    --largura: min(1280px, var(--util));
+    --margem: calc((var(--util) - var(--largura)) / 2);
+  }
   main {
+    width: var(--largura); max-width: none; margin: 0 0 0 var(--margem);
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(2rem, 4vw, 3rem); padding: var(--folga) 1.5rem 0;
   }
@@ -302,14 +310,14 @@ pre code { padding: 0; background: none; font-size: 1em; white-space: pre; }
   .visual[data-tipo="foto"] { width: min(100%, var(--altura)); height: auto; justify-self: center; }
   .visual[data-tipo="materiais"] { border-radius: 0; }
   .acoes .print { display: none; } /* o print da ação atual fica à esquerda */
-  .etapas { height: var(--topo); }
+  .etapas { height: var(--topo); padding-inline: 0; }
+  .etapas ol { width: min(1280px, var(--util) - 3rem); margin: 0 0 0 max(1.5rem, var(--margem)); }
   .item { scroll-margin: calc(var(--topo) + 12px) 0 calc(var(--rodape) + 12px); }
-  .rodape { padding: 0 max(1.5rem, calc((100vw - 1280px) / 2 + 1.5rem)); }
+  .rodape { padding: 0 calc(100% - var(--margem) - var(--largura) + 1.5rem) 0 calc(var(--margem) + 1.5rem); }
 }
 /* A trilha, a imagem e o rodapé ficam parados, e só o texto da direita rola.
    Em janela muito baixa não sobra espaço para isso, e a página rola inteira. */
 @media (min-width: 900px) and (min-height: 560px) {
-  html { scrollbar-gutter: stable; }
   .etapas { position: sticky; top: 0; z-index: 3; background: var(--fundo); box-shadow: 0 10px 12px var(--fundo); }
   .visual:not([data-tipo="materiais"]) { position: sticky; top: calc(var(--topo) + var(--folga) + var(--centro, 0px)); }
 }
