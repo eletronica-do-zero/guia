@@ -282,7 +282,7 @@ pre code { padding: 0; background: none; font-size: 1em; white-space: pre; }
   .item { scroll-margin: calc(44vh + 12px) 0 calc(var(--rodape) + 12px); }
   .acoes .item { scroll-margin-top: 12px; }
   .principal, .secundario { padding: 0 1rem; }
-  .pix-qr { display: none; } /* no celular a pessoa copia o código */
+  .pix-qr { width: 170px; height: 170px; }
   /* Menus pequenos demais para ler: o print abre maior que a tela e dá para arrastar. */
   #ampliado img { width: max(96vw, min(var(--l) * 1px, 860px)); }
 }
