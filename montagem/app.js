@@ -212,8 +212,8 @@ function desenharPasso({ rolar = false } = {}) {
     ${p.acoes ? listaDeAcoes(p) : ""}
     ${p.confere ? `<h2>${p.confereTitulo || "Antes de seguir"}</h2><div class="lista">${p.confere.map((t, i) => caixa(`${p.id}:${i}`, t)).join("")}</div>` : ""}
     ${p.depois || ""}
-    ${p.apoio && PIX.ativo ? `<section class="apoio"><h2>Quer apoiar o projeto?</h2>
-      <p>O guia é grátis. Se ele te ajudou e você quiser ajudar nos próximos projetos, mande um Pix de qualquer valor.</p>${convitePix()}</section>` : ""}
+    ${p.apoio && PIX.ativo ? `<section class="apoio"><h2>Gostou do guia?</h2>
+      <p>Ele é grátis. Se valeu a pena para você, mande um Pix de qualquer valor e contribua para os próximos episódios da série.</p>${convitePix()}</section>` : ""}
     ${p.ajuda ? `<h2>${p.ajudaTitulo || "Não deu certo?"}</h2>${p.ajuda.map(([a, b]) => `<details class="ajuda"><summary>${a}</summary><div>${b}</div></details>`).join("")}` : ""}`;
   if (p.programa) $("#passo pre code").textContent = PROGRAMAS[p.programa];
 
